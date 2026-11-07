@@ -404,8 +404,25 @@ function M.setup_keymaps()
 		M.enter_filter_mode()
 	end, opts)
 
-	-- Grep in path keymap
+	-- Jump to the next/previous row starting with a typed character
 	state.state.tree_popup:map('n', 'f', function()
+		M.find_char(1)
+	end, opts)
+
+	state.state.tree_popup:map('n', 'F', function()
+		M.find_char(-1)
+	end, opts)
+
+	state.state.tree_popup:map('n', ';', function()
+		M.repeat_find(false)
+	end, opts)
+
+	state.state.tree_popup:map('n', ',', function()
+		M.repeat_find(true)
+	end, opts)
+
+	-- Grep in path keymap
+	state.state.tree_popup:map('n', 'g', function()
 		M.action_grep_in_path()
 	end, opts)
 
@@ -606,24 +623,48 @@ function M.action_open_and_close()
 	end
 end
 
-function M.jump_to_parent()
-	local parent_idx = tree_mod.find_parent_index(state.state.visible_lines, state.state.current_idx)
-	if parent_idx then
-		state.set_selection(parent_idx)
+-- Selects row `idx`, if any, and refreshes the cursor and preview
+local function jump_to_index(idx)
+	if idx then
+		state.set_selection(idx)
 		M.update_cursor_highlight()
 		M.sync_cursor_position()
 		debounced_preview()
 	end
 end
 
+function M.jump_to_parent()
+	jump_to_index(tree_mod.find_parent_index(state.state.visible_lines, state.state.current_idx))
+end
+
 function M.jump_to_parent_sibling()
-	local sibling_idx = tree_mod.find_parent_sibling_index(state.state.visible_lines, state.state.current_idx)
-	if sibling_idx then
-		state.set_selection(sibling_idx)
-		M.update_cursor_highlight()
-		M.sync_cursor_position()
-		debounced_preview()
+	jump_to_index(tree_mod.find_parent_sibling_index(state.state.visible_lines, state.state.current_idx))
+end
+
+-- The last f/F search, so ; and , can repeat it
+local last_find = nil
+
+local function jump_to_initial(char, direction)
+	jump_to_index(tree_mod.find_by_initial(state.state.visible_lines, state.state.current_idx, char, direction))
+end
+
+function M.find_char(direction)
+	local ok, char = pcall(vim.fn.getcharstr)
+	-- <Esc> (or an interrupt) cancels, as with Vim's f
+	if not ok or char == '\27' then
+		return
 	end
+
+	last_find = { char = char, direction = direction }
+	jump_to_initial(char, direction)
+end
+
+function M.repeat_find(reverse)
+	if not last_find then
+		return
+	end
+
+	jump_to_initial(last_find.char, reverse and -last_find.direction or last_find.direction)
 end
 
 function M.open_file(path)

@@ -159,6 +159,22 @@ function M.find_parent_sibling_index(visible_lines, current_idx)
 	return nil
 end
 
+-- Finds the next visible row whose name starts with `char` (case-insensitive),
+-- searching in `direction` (1 or -1) from `current_idx` and wrapping around.
+function M.find_by_initial(visible_lines, current_idx, char, direction)
+	local count = #visible_lines
+	local target = char:lower()
+
+	for step = 1, count - 1 do
+		local i = (current_idx - 1 + step * direction) % count + 1
+		if visible_lines[i].name:sub(1, 1):lower() == target then
+			return i
+		end
+	end
+
+	return nil
+end
+
 function M.get_last_child_index(visible_lines, parent_idx)
 	local parent = visible_lines[parent_idx]
 	if not parent then
