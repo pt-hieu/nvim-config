@@ -384,7 +384,11 @@ function M.setup_keymaps()
 
 	-- CRUD keymaps
 	state.state.tree_popup:map('n', 'a', function()
-		M.action_create()
+		M.action_create(false)
+	end, opts)
+
+	state.state.tree_popup:map('n', 'A', function()
+		M.action_create(true)
 	end, opts)
 
 	state.state.tree_popup:map('n', 'r', function()
@@ -819,7 +823,7 @@ function M.refresh_tree(dir_path, changed_path)
 	M.refresh_git_status()
 end
 
-function M.action_create()
+function M.action_create(is_directory)
 	local node = state.get_current_node()
 	if not node then
 		return
@@ -847,46 +851,38 @@ function M.action_create()
 		parent_idx = tree_mod.find_parent_index(state.state.visible_lines, state.state.current_idx)
 	end
 
-	-- Ask file or folder
-	M.show_select({ 'File', 'Directory' }, { prompt = 'Create' }, function(choice)
-		if not choice then
+	M.show_inline_input({ is_directory = is_directory, depth = depth, parent_idx = parent_idx }, function(name)
+		if not name or name == '' then
 			return
 		end
 
-		local is_directory = choice == 'Directory'
-		M.show_inline_input({ is_directory = is_directory, depth = depth, parent_idx = parent_idx }, function(name)
-			if not name or name == '' then
-				return
-			end
+		local new_path = parent_dir .. '/' .. name
+		local ok
 
-			local new_path = parent_dir .. '/' .. name
-			local ok
+		if is_directory then
+			ok = fs.create_directory(new_path)
+		else
+			ok = fs.create_file(new_path)
+		end
 
-			if choice == 'File' then
-				ok = fs.create_file(new_path)
-			else
-				ok = fs.create_directory(new_path)
-			end
+		if ok then
+			-- Expand parent and refresh
+			state.set_expanded(parent_dir, true)
+			M.refresh_tree(parent_dir, new_path)
 
-			if ok then
-				-- Expand parent and refresh
-				state.set_expanded(parent_dir, true)
-				M.refresh_tree(parent_dir, new_path)
-
-				-- Try to select the new item
-				vim.schedule(function()
-					local idx = state.find_node_index(new_path)
-					if idx then
-						state.set_selection(idx)
-						M.update_cursor_highlight()
-						M.sync_cursor_position()
-						M.preview_current()
-					end
-				end)
-			else
-				vim.notify('Failed to create ' .. name, vim.log.levels.ERROR)
-			end
-		end)
+			-- Try to select the new item
+			vim.schedule(function()
+				local idx = state.find_node_index(new_path)
+				if idx then
+					state.set_selection(idx)
+					M.update_cursor_highlight()
+					M.sync_cursor_position()
+					M.preview_current()
+				end
+			end)
+		else
+			vim.notify('Failed to create ' .. name, vim.log.levels.ERROR)
+		end
 	end)
 end
 
