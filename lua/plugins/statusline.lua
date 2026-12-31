@@ -116,7 +116,10 @@ return {
 
 				-- Diagnostics
 				{
-					condition = conditions.has_diagnostics,
+					-- Runs on every redraw; conditions.has_diagnostics copies every diagnostic
+					condition = function()
+						return next(vim.diagnostic.count(0)) ~= nil
+					end,
 					static = {
 						error_icon = '󰅚 ',
 						warn_icon = '󰀪 ',
