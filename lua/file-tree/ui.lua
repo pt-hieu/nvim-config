@@ -475,13 +475,12 @@ function M.render_tree()
 
 		table.insert(lines, line)
 
-		-- Highlight each indent guide
-		for d = 0, node.depth - 1 do
-			local col_start = d * INDENT_GUIDE_BYTES
+		-- Highlight the indent guides
+		if node.depth > 0 then
 			table.insert(highlights, {
 				line = line_idx,
-				col_start = col_start,
-				col_end = col_start + INDENT_GUIDE_BYTES,
+				col_start = 0,
+				col_end = node.depth * INDENT_GUIDE_BYTES,
 				hl_group = 'FileTreeIndent',
 			})
 		end
