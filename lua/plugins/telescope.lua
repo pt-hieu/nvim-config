@@ -1,6 +1,8 @@
 return {
 	'nvim-telescope/telescope.nvim',
 	cmd = 'Telescope',
+	-- Loads in the first idle pause, for the vim.ui.select picker and smart-open's file history
+	event = 'CursorHold',
 	keys = {
 		'<leader>sh',
 		'<leader>sk',
