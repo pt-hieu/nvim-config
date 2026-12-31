@@ -14,7 +14,7 @@ vim.o.showmode = false
 -- Inside Rex, the pane's owner is the client driving it. A local client
 -- (unix socket) gets pbcopy; a remote one (e.g. the Windows PC over
 -- Tailscale) gets OSC 52, which Rex forwards to that device's clipboard.
--- Asking Rex takes ~30 ms, so the answer is cached: refreshed in the
+-- Asking Rex takes ~10 ms, so the answer is cached: refreshed in the
 -- background on focus and resize (switching devices resizes the pane), and
 -- re-asked synchronously only when it is older than REX_OWNER_TTL_NS.
 local REX_OWNER_TTL_NS = 5e9
@@ -64,13 +64,47 @@ if vim.env.REX_BLOCK then
 	})
 end
 
+-- pbcopy takes ~5 ms, which adds up when a delete is held or a macro runs, so
+-- local yanks are written in the background: one pbcopy at a time, newest wins.
+local pending_lines -- latest yank that pbcopy has not finished writing
+local pbcopy_proc
+
+local function write_pending()
+	local lines = pending_lines
+	pbcopy_proc = vim.system(
+		{ 'pbcopy' },
+		{ stdin = table.concat(lines, '\n') },
+		vim.schedule_wrap(function()
+			pbcopy_proc = nil
+			if pending_lines == lines then
+				pending_lines = nil
+			else
+				write_pending()
+			end
+		end)
+	)
+end
+
+vim.api.nvim_create_autocmd('VimLeavePre', {
+	desc = 'Finish writing the last yank to the clipboard',
+	group = vim.api.nvim_create_augroup('clipboard-flush', { clear = true }),
+	callback = function()
+		vim.wait(1000, function()
+			return pbcopy_proc == nil
+		end, 5)
+	end,
+})
+
 local function copy(reg)
 	local osc52 = require('vim.ui.clipboard.osc52').copy(reg)
 	return function(lines, regtype)
 		if rex_owner_is_remote() then
 			osc52(lines, regtype)
 		else
-			vim.system({ 'pbcopy' }, { stdin = table.concat(lines, '\n') }):wait()
+			pending_lines = lines
+			if not pbcopy_proc then
+				write_pending()
+			end
 		end
 	end
 end
@@ -82,8 +116,11 @@ local function paste()
 		-- Nvim rejects a blockwise type that carries its width ("\0222"), so pass only the first character.
 		return { vim.fn.split(vim.fn.getreg '"', '\n', 1), vim.fn.getregtype('"'):sub(1, 1) }
 	end
+	if pending_lines then
+		return pending_lines
+	end
 	-- keepempty: the trailing newline is what marks a linewise yank.
-	return vim.fn.systemlist('pbpaste', '', 1)
+	return vim.fn.systemlist({ 'pbpaste' }, '', 1)
 end
 
 vim.g.clipboard = {
