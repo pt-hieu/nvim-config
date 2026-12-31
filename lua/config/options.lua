@@ -81,7 +81,8 @@ local function paste()
 	if rex_owner_is_remote() then
 		return { vim.fn.split(vim.fn.getreg '"', '\n'), vim.fn.getregtype '"' }
 	end
-	return vim.fn.systemlist 'pbpaste'
+	-- keepempty: the trailing newline is what marks a linewise yank.
+	return vim.fn.systemlist('pbpaste', '', 1)
 end
 
 vim.g.clipboard = {
