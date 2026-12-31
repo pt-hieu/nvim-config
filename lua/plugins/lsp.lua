@@ -91,6 +91,10 @@ return {
 					map('gh', vim.lsp.buf.hover, 'Hover Documentation')
 					map('<C-k>', vim.lsp.buf.signature_help, 'Signature Help', 'i')
 
+					if require 'config.large_file'(event.buf) then
+						vim.lsp.semantic_tokens.enable(false, { bufnr = event.buf })
+					end
+
 					local function client_supports_method(client, method, bufnr)
 						if vim.fn.has 'nvim-0.11' == 1 then
 							return client:supports_method(method, bufnr)

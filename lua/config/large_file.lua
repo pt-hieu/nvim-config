@@ -1,4 +1,5 @@
--- Files above this size skip treesitter and indent guides
+-- Files above this size skip treesitter, indent guides, format on save, LSP semantic
+-- tokens and tag auto-closing. render-markdown has its own matching limit.
 local max_size = 1024 * 1024
 
 return function(bufnr)

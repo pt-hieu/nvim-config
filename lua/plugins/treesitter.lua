@@ -16,6 +16,10 @@ return {
 			vim.api.nvim_create_autocmd('FileType', {
 				callback = function(event)
 					if require 'config.large_file'(event.buf) then
+						-- Neovim's own markdown ftplugin starts treesitter, which makes large files stutter
+						if event.match == 'markdown' then
+							vim.treesitter.stop(event.buf)
+						end
 						return
 					end
 					pcall(vim.treesitter.start)
