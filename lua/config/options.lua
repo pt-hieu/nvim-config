@@ -21,8 +21,9 @@ local REX_OWNER_TTL_NS = 5e9
 local rex_client_is_remote = {}
 local rex_owner = { remote = false, checked_at = nil }
 
+-- Rex sets only REX_BLOCK in a pane; a block ID also works as the session (-s).
 local function rex_owner_cmd()
-	return { 'rex', 'block', 'call', '-s', vim.env.REX_SESSION, '-b', vim.env.REX_BLOCK, 'size' }
+	return { 'rex', 'block', 'call', '-s', vim.env.REX_BLOCK, '-b', vim.env.REX_BLOCK, 'size' }
 end
 
 -- Parses `rex block call … size` output and records whether its owner is remote.
@@ -41,7 +42,7 @@ local function record_rex_owner(stdout)
 end
 
 local function rex_owner_is_remote()
-	if not (vim.env.REX_BLOCK and vim.env.REX_SESSION) then
+	if not vim.env.REX_BLOCK then
 		return vim.env.SSH_TTY ~= nil
 	end
 	if not rex_owner.checked_at or vim.uv.hrtime() - rex_owner.checked_at > REX_OWNER_TTL_NS then
@@ -50,7 +51,7 @@ local function rex_owner_is_remote()
 	return rex_owner.remote
 end
 
-if vim.env.REX_BLOCK and vim.env.REX_SESSION then
+if vim.env.REX_BLOCK then
 	vim.api.nvim_create_autocmd({ 'VimEnter', 'FocusGained', 'VimResized' }, {
 		group = vim.api.nvim_create_augroup('rex-clipboard-owner', { clear = true }),
 		callback = function()
