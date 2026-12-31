@@ -25,6 +25,8 @@ function M.get_repo_info(file_path, callback)
 	end)
 end
 
+-- `--skip` counts commits before `--follow` filters them, which repeats commits and
+-- loses renames, so each page is read from the top and the first `skip` are dropped.
 function M.get_file_history(git_root, file_path, skip, limit, callback)
 	run(
 		{
@@ -32,9 +34,7 @@ function M.get_file_history(git_root, file_path, skip, limit, callback)
 			'--follow',
 			'--name-only',
 			'-n',
-			tostring(limit),
-			'--skip',
-			tostring(skip),
+			tostring(skip + limit),
 			'--format=%H\x1f%h\x1f%an\x1f%ar\x1f%s',
 			'--',
 			file_path,
@@ -42,7 +42,7 @@ function M.get_file_history(git_root, file_path, skip, limit, callback)
 		git_root,
 		function(res)
 			if res.code == 0 then
-				callback(nil, M.parse_commits(split_output(res.stdout), file_path))
+				callback(nil, vim.list_slice(M.parse_commits(split_output(res.stdout), file_path), skip + 1))
 			else
 				callback('Git log failed: ' .. (res.stderr or ''))
 			end
