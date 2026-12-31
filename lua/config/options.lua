@@ -79,7 +79,8 @@ end
 -- the last yank; the remote device's clipboard comes in with its own paste key.
 local function paste()
 	if rex_owner_is_remote() then
-		return { vim.fn.split(vim.fn.getreg '"', '\n'), vim.fn.getregtype '"' }
+		-- Nvim rejects a blockwise type that carries its width ("\0222"), so pass only the first character.
+		return { vim.fn.split(vim.fn.getreg '"', '\n', 1), vim.fn.getregtype('"'):sub(1, 1) }
 	end
 	-- keepempty: the trailing newline is what marks a linewise yank.
 	return vim.fn.systemlist('pbpaste', '', 1)
