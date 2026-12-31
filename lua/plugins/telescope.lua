@@ -1,14 +1,29 @@
 return {
 	'nvim-telescope/telescope.nvim',
 	cmd = 'Telescope',
-	keys = { '<leader>sh', '<leader>sk', '<leader>sf', '<leader>ss', '<leader>sw', '<leader>sg', '<leader>sgf', '<leader>st', '<leader>sd', '<leader>sr', '<leader>/', '<leader>s/', '<leader>sn', '<leader>sS' },
+	keys = {
+		'<leader>sh',
+		'<leader>sk',
+		'<leader>sf',
+		'<leader>ss',
+		'<leader>sw',
+		'<leader>sg',
+		'<leader>sgf',
+		'<leader>st',
+		'<leader>sd',
+		'<leader>sr',
+		'<leader>/',
+		'<leader>s/',
+		'<leader>sn',
+		'<leader>sS',
+	},
 	dependencies = {
 		'nvim-lua/plenary.nvim',
 		{
 			'nvim-telescope/telescope-fzf-native.nvim',
 			build = 'make',
 			cond = function()
-				return vim.fn.executable('make') == 1
+				return vim.fn.executable 'make' == 1
 			end,
 		},
 		{ 'nvim-telescope/telescope-ui-select.nvim' },
@@ -21,7 +36,7 @@ return {
 		},
 	},
 	config = function()
-		local colors = require('config.colors')
+		local colors = require 'config.colors'
 
 		-- Set Aura purple border highlight
 		vim.api.nvim_set_hl(0, 'TelescopeBorder', { fg = colors.purple })
@@ -49,7 +64,7 @@ return {
 			'%.spec%.',
 		}
 
-		require('telescope').setup({
+		require('telescope').setup {
 			defaults = {
 				borderchars = { '─', '│', '─', '│', '╭', '╮', '╯', '╰' },
 				vimgrep_arguments = {
@@ -83,14 +98,14 @@ return {
 					cwd_only = true,
 				},
 			},
-		})
+		}
 
 		-- Telescope forces wrap off whenever it creates a preview window, so the
 		-- git status diff gets wrap and line numbers after each preview loads.
 		vim.api.nvim_create_autocmd('User', {
 			pattern = 'TelescopePreviewerLoaded',
 			callback = function()
-				local action_state = require('telescope.actions.state')
+				local action_state = require 'telescope.actions.state'
 				for _, prompt_bufnr in ipairs(require('telescope.state').get_existing_prompt_bufnrs()) do
 					local picker = action_state.get_current_picker(prompt_bufnr)
 					if picker and picker.prompt_title == 'Git Status' then
@@ -108,7 +123,7 @@ return {
 		pcall(require('telescope').load_extension, 'smart_open')
 
 		-- Keymaps
-		local builtin = require('telescope.builtin')
+		local builtin = require 'telescope.builtin'
 		vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
 		vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
 		vim.keymap.set('n', '<leader>sf', function()
@@ -118,9 +133,9 @@ return {
 		vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
 		vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
 		vim.keymap.set('n', '<leader>sgf', function()
-			local pattern = vim.fn.input('File pattern (e.g., *.lua): ')
+			local pattern = vim.fn.input 'File pattern (e.g., *.lua): '
 			if pattern ~= '' then
-				builtin.live_grep({ glob_pattern = pattern })
+				builtin.live_grep { glob_pattern = pattern }
 			end
 		end, { desc = '[S]earch [G]rep [F]iltered by file' })
 		vim.keymap.set('n', '<leader>st', builtin.git_status, { desc = '[S]earch git s[T]atus' })
@@ -128,21 +143,21 @@ return {
 		vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
 
 		vim.keymap.set('n', '<leader>/', function()
-			builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown({
+			builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
 				winblend = 10,
 				previewer = false,
-			}))
+			})
 		end, { desc = '[/] Fuzzily search in current buffer' })
 
 		vim.keymap.set('n', '<leader>s/', function()
-			builtin.live_grep({
+			builtin.live_grep {
 				grep_open_files = true,
 				prompt_title = 'Live Grep in Open Files',
-			})
+			}
 		end, { desc = '[S]earch [/] in Open Files' })
 
 		vim.keymap.set('n', '<leader>sn', function()
-			builtin.find_files({ cwd = vim.fn.stdpath('config') })
+			builtin.find_files { cwd = vim.fn.stdpath 'config' }
 		end, { desc = '[S]earch [N]eovim files' })
 
 		vim.keymap.set('n', '<leader>sS', '<cmd>SearchSession<cr>', { desc = '[S]earch [S]essions' })

@@ -14,10 +14,10 @@ vim.g.maplocalleader = ' '
 vim.g.have_nerd_font = true
 
 -- Bootstrap lazy.nvim plugin manager
-local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
+local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
 	local lazyrepo = 'https://github.com/folke/lazy.nvim.git'
-	local out = vim.fn.system({ 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath })
+	local out = vim.fn.system { 'git', 'clone', '--filter=blob:none', '--branch=stable', lazyrepo, lazypath }
 	if vim.v.shell_error ~= 0 then
 		error('Error cloning lazy.nvim:\n' .. out)
 	end
@@ -25,9 +25,9 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 -- Load core configuration
-require('config.options')
-require('config.keymaps')
-require('config.autocmds')
+require 'config.options'
+require 'config.keymaps'
+require 'config.autocmds'
 
 -- Load plugins (auto-imports all files in lua/plugins/)
 require('lazy').setup('plugins', {

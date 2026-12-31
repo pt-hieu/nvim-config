@@ -6,7 +6,7 @@ return {
 			'L3MON4D3/LuaSnip',
 			version = '2.*',
 			build = (function()
-				if vim.fn.has('win32') == 1 or vim.fn.executable('make') == 0 then
+				if vim.fn.has 'win32' == 1 or vim.fn.executable 'make' == 0 then
 					return
 				end
 				return 'make install_jsregexp'
@@ -71,9 +71,7 @@ return {
 						},
 						label_description = {
 							text = function(ctx)
-								return ctx.item.labelDetails and ctx.item.labelDetails.description
-									or ctx.item.detail
-									or ''
+								return ctx.item.labelDetails and ctx.item.labelDetails.description or ctx.item.detail or ''
 							end,
 							highlight = 'BlinkCmpLabelDescription',
 						},
@@ -97,7 +95,7 @@ return {
 	},
 	config = function(_, opts)
 		-- Load custom snippets
-		require('luasnip.loaders.from_vscode').lazy_load({ paths = { vim.fn.stdpath('config') .. '/snippets' } })
+		require('luasnip.loaders.from_vscode').lazy_load { paths = { vim.fn.stdpath 'config' .. '/snippets' } }
 
 		-- Set purple border for completion windows
 		vim.api.nvim_set_hl(0, 'BlinkCmpMenuBorder', { fg = '#a277ff' })

@@ -1,13 +1,13 @@
-local Popup = require('nui.popup')
-local Layout = require('nui.layout')
-local Input = require('nui.input')
-local Menu = require('nui.menu')
-local state = require('file-tree.state')
-local tree_mod = require('file-tree.tree')
-local icons = require('file-tree.icons')
-local fs = require('file-tree.fs')
-local filter = require('file-tree.filter')
-local git = require('file-tree.git')
+local Popup = require 'nui.popup'
+local Layout = require 'nui.layout'
+local Input = require 'nui.input'
+local Menu = require 'nui.menu'
+local state = require 'file-tree.state'
+local tree_mod = require 'file-tree.tree'
+local icons = require 'file-tree.icons'
+local fs = require 'file-tree.fs'
+local filter = require 'file-tree.filter'
+local git = require 'file-tree.git'
 
 local M = {}
 
@@ -34,9 +34,9 @@ local TREE_WIDTH_RATIO = 0.25
 local MIN_TREE_WIDTH = 30
 
 -- Module-level namespaces (created once, reused across renders)
-local ns_tree = vim.api.nvim_create_namespace('file-tree')
-local ns_cursor = vim.api.nvim_create_namespace('file-tree-cursor')
-local ns_preview = vim.api.nvim_create_namespace('file-tree-preview')
+local ns_tree = vim.api.nvim_create_namespace 'file-tree'
+local ns_cursor = vim.api.nvim_create_namespace 'file-tree-cursor'
+local ns_preview = vim.api.nvim_create_namespace 'file-tree-preview'
 
 -- Every tree row is "<guides><icon> <name>".
 local INDENT_GUIDE = '│ '
@@ -271,7 +271,7 @@ function M.create_and_show()
 	local root_name = fs.get_name(state.state.root)
 
 	-- Create tree popup (left pane)
-	state.state.tree_popup = Popup({
+	state.state.tree_popup = Popup {
 		enter = true,
 		focusable = true,
 		border = {
@@ -281,10 +281,10 @@ function M.create_and_show()
 				top_align = 'center',
 			},
 		},
-	})
+	}
 
 	-- Create preview popup (right pane)
-	state.state.preview_popup = Popup({
+	state.state.preview_popup = Popup {
 		focusable = true,
 		border = {
 			style = 'rounded',
@@ -296,7 +296,7 @@ function M.create_and_show()
 		win_options = {
 			wrap = true,
 		},
-	})
+	}
 
 	-- Create layout (1:4 tree to preview, tree floored at MIN_TREE_WIDTH)
 	local layout_width = math.floor(vim.o.columns * LAYOUT_WIDTH_RATIO)
@@ -795,7 +795,7 @@ function M.preview_file(path)
 	vim.bo[state.state.preview_buf].modifiable = false
 
 	-- Set filetype for syntax highlighting
-	local filetype = vim.filetype.match({ filename = path })
+	local filetype = vim.filetype.match { filename = path }
 	vim.bo[state.state.preview_buf].filetype = filetype or ''
 end
 
@@ -844,7 +844,7 @@ function M.refresh_tree(dir_path, changed_path)
 
 	if changed_path then
 		local current = dir_path
-		for part in changed_path:sub(#dir_path + 2):gmatch('[^/]+') do
+		for part in changed_path:sub(#dir_path + 2):gmatch '[^/]+' do
 			current = current .. '/' .. part
 			if current == changed_path then
 				break
@@ -1010,17 +1010,17 @@ function M.action_grep_in_path()
 		local ok, err = pcall(function()
 			if is_file then
 				-- For files, use grep_string with search empty and path filter
-				require('telescope.builtin').live_grep({
+				require('telescope.builtin').live_grep {
 					cwd = vim.fn.fnamemodify(search_path, ':h'),
 					glob_pattern = vim.fn.fnamemodify(search_path, ':t'),
 					prompt_title = 'Grep in ' .. vim.fn.fnamemodify(search_path, ':t'),
-				})
+				}
 			else
 				-- For directories, search entire directory
-				require('telescope.builtin').live_grep({
+				require('telescope.builtin').live_grep {
 					cwd = search_path,
 					prompt_title = 'Grep in ' .. vim.fn.fnamemodify(search_path, ':t'),
-				})
+				}
 			end
 		end)
 		if not ok then

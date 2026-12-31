@@ -69,10 +69,10 @@ function M.parse_status(entries, root_path)
 
 				-- Also mark parent directories. Marking a path always marks its
 				-- ancestors, so the first marked parent ends the walk.
-				local parent = full_path:match('^(.*)/')
+				local parent = full_path:match '^(.*)/'
 				while parent and #parent > root_len and not status_map[parent] do
 					status_map[parent] = 'dirty'
-					parent = parent:match('^(.*)/')
+					parent = parent:match '^(.*)/'
 				end
 			end
 		end
@@ -105,7 +105,7 @@ function M.is_ignored(path, ignored_paths)
 		if ignored_paths[path] then
 			return true
 		end
-		path = path:match('^(.*)/')
+		path = path:match '^(.*)/'
 	end
 
 	return false

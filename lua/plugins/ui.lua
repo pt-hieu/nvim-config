@@ -57,7 +57,7 @@ return {
 			},
 		},
 		config = function(_, opts)
-			local wk = require('which-key')
+			local wk = require 'which-key'
 			wk.setup(opts)
 
 			-- Aura theme highlights
@@ -84,7 +84,7 @@ return {
 		event = 'VeryLazy',
 		config = function()
 			-- Better text objects
-			require('mini.ai').setup({ n_lines = 500 })
+			require('mini.ai').setup { n_lines = 500 }
 
 			-- Add/delete/replace surroundings (disabled - conflicts with 's' key)
 			-- require('mini.surround').setup()
@@ -133,7 +133,7 @@ return {
 				override = {
 					['vim.lsp.util.convert_input_to_markdown_lines'] = true,
 					['vim.lsp.util.stylize_markdown'] = true,
-					},
+				},
 			},
 			presets = {
 				bottom_search = false,

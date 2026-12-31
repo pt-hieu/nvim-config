@@ -2,11 +2,11 @@ return {
 	'rebelot/heirline.nvim',
 	dependencies = { 'nvim-tree/nvim-web-devicons' },
 	config = function()
-		local conditions = require('heirline.conditions')
-		local utils = require('heirline.utils')
+		local conditions = require 'heirline.conditions'
+		local utils = require 'heirline.utils'
 
 		-- Aura theme colors
-		local colors = vim.tbl_extend('force', require('config.colors'), { fg = '#edecee' })
+		local colors = vim.tbl_extend('force', require 'config.colors', { fg = '#edecee' })
 
 		-- Mode colors
 		local mode_colors = {
@@ -25,7 +25,7 @@ return {
 			t = colors.green,
 		}
 
-		require('heirline').setup({
+		require('heirline').setup {
 			opts = {
 				colors = colors,
 			},
@@ -198,7 +198,7 @@ return {
 						},
 					},
 					provider = function(self)
-						local clients = vim.lsp.get_clients({ bufnr = 0 })
+						local clients = vim.lsp.get_clients { bufnr = 0 }
 						if #clients == 0 then
 							return ''
 						end
@@ -260,6 +260,6 @@ return {
 					hl = { bg = colors.black, fg = colors.white, bold = true },
 				},
 			},
-		})
+		}
 	end,
 }

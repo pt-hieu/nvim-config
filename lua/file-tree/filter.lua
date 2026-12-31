@@ -63,10 +63,10 @@ function M.filter_tree(visible_lines, pattern)
 
 			-- Also include all ancestors. Marking a path always marks its
 			-- ancestors, so the first marked parent ends the walk.
-			local parent = node.path:match('^(.*)/')
+			local parent = node.path:match '^(.*)/'
 			while parent and parent ~= '' and not matching_paths[parent] do
 				matching_paths[parent] = true
-				parent = parent:match('^(.*)/')
+				parent = parent:match '^(.*)/'
 			end
 		end
 	end

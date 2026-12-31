@@ -79,14 +79,14 @@ end
 -- the last yank; the remote device's clipboard comes in with its own paste key.
 local function paste()
 	if rex_owner_is_remote() then
-		return { vim.fn.split(vim.fn.getreg('"'), '\n'), vim.fn.getregtype('"') }
+		return { vim.fn.split(vim.fn.getreg '"', '\n'), vim.fn.getregtype '"' }
 	end
-	return vim.fn.systemlist('pbpaste')
+	return vim.fn.systemlist 'pbpaste'
 end
 
 vim.g.clipboard = {
 	name = 'rex-aware',
-	copy = { ['+'] = copy('+'), ['*'] = copy('*') },
+	copy = { ['+'] = copy '+', ['*'] = copy '*' },
 	paste = { ['+'] = paste, ['*'] = paste },
 }
 

@@ -1,5 +1,5 @@
-local fs = require('file-tree.fs')
-local state = require('file-tree.state')
+local fs = require 'file-tree.fs'
+local state = require 'file-tree.state'
 
 local M = {}
 
@@ -66,7 +66,7 @@ function M.find_node(root, path)
 	end
 
 	local node = root
-	for part in path:sub(#root.path + 2):gmatch('[^/]+') do
+	for part in path:sub(#root.path + 2):gmatch '[^/]+' do
 		local next_node
 		for _, child in ipairs(node.children or {}) do
 			if child.name == part then

@@ -40,7 +40,7 @@ return {
 	config = function(_, opts)
 		require('trouble').setup(opts)
 
-		local colors = require('config.colors')
+		local colors = require 'config.colors'
 
 		-- Set highlight groups
 		vim.api.nvim_set_hl(0, 'TroubleNormal', { bg = colors.black })

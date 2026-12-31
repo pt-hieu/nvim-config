@@ -1,7 +1,7 @@
-local state = require('file-tree.state')
-local tree = require('file-tree.tree')
-local ui = require('file-tree.ui')
-local fs = require('file-tree.fs')
+local state = require 'file-tree.state'
+local tree = require 'file-tree.tree'
+local ui = require 'file-tree.ui'
+local fs = require 'file-tree.fs'
 
 local M = {}
 

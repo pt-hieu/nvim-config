@@ -8,7 +8,7 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setqflist, { desc = 'Open diagno
 
 -- Copy file path to clipboard
 vim.keymap.set('n', '<leader>cp', function()
-	local path = vim.fn.expand('%')
+	local path = vim.fn.expand '%'
 	vim.fn.setreg('+', path)
 	print('Copied: ' .. path)
 end, { desc = '[C]opy file [P]ath' })

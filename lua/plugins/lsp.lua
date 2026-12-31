@@ -54,7 +54,7 @@ return {
 		event = 'FileType',
 		-- TypeScript 7 for projects pinned to an older TypeScript; mason's tsgo is a stale preview
 		build = function()
-			vim.system({ 'npm', 'install', '--prefix', vim.fn.stdpath('data') .. '/typescript-7', 'typescript@7' }):wait()
+			vim.system({ 'npm', 'install', '--prefix', vim.fn.stdpath 'data' .. '/typescript-7', 'typescript@7' }):wait()
 		end,
 		dependencies = {
 			{ 'mason-org/mason.nvim', opts = {} },
@@ -85,7 +85,7 @@ return {
 					map('<C-k>', vim.lsp.buf.signature_help, 'Signature Help', 'i')
 
 					local function client_supports_method(client, method, bufnr)
-						if vim.fn.has('nvim-0.11') == 1 then
+						if vim.fn.has 'nvim-0.11' == 1 then
 							return client:supports_method(method, bufnr)
 						else
 							return client.supports_method(method, { bufnr = bufnr })
@@ -94,10 +94,7 @@ return {
 
 					-- Document highlight on CursorHold
 					local client = vim.lsp.get_client_by_id(event.data.client_id)
-					if
-						client
-						and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf)
-					then
+					if client and client_supports_method(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
 						local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
 						vim.api.nvim_create_autocmd('CursorHold', {
 							buffer = event.buf,
@@ -115,16 +112,15 @@ return {
 							group = vim.api.nvim_create_augroup('kickstart-lsp-detach', { clear = true }),
 							callback = function(event2)
 								vim.lsp.buf.clear_references()
-								vim.api.nvim_clear_autocmds({ group = 'kickstart-lsp-highlight', buffer = event2.buf })
+								vim.api.nvim_clear_autocmds { group = 'kickstart-lsp-highlight', buffer = event2.buf }
 							end,
 						})
 					end
-
 				end,
 			})
 
 			-- Diagnostic config
-			vim.diagnostic.config({
+			vim.diagnostic.config {
 				severity_sort = true,
 				float = { border = 'rounded', source = 'if_many' },
 				underline = { severity = vim.diagnostic.severity.ERROR },
@@ -141,7 +137,7 @@ return {
 					spacing = 4,
 					source = 'if_many',
 				},
-			})
+			}
 
 			-- Capabilities from blink.cmp
 			local capabilities = require('blink.cmp').get_lsp_capabilities()
@@ -166,11 +162,11 @@ return {
 				tsgo = {
 					-- Use the project's TypeScript when it is 7 or newer, otherwise the copy installed by build
 					cmd = function(dispatchers, config)
-						local tsc = vim.fn.stdpath('data') .. '/typescript-7/node_modules/.bin/tsc'
+						local tsc = vim.fn.stdpath 'data' .. '/typescript-7/node_modules/.bin/tsc'
 						local ok, pkg = pcall(function()
 							return vim.json.decode(table.concat(vim.fn.readfile(config.root_dir .. '/node_modules/typescript/package.json'), '\n'))
 						end)
-						if ok and tonumber(pkg.version:match('^%d+')) >= 7 then
+						if ok and tonumber(pkg.version:match '^%d+') >= 7 then
 							tsc = config.root_dir .. '/node_modules/.bin/tsc'
 						end
 						return vim.lsp.rpc.start({ tsc, '--lsp', '--stdio' }, dispatchers)
@@ -210,19 +206,18 @@ return {
 				'prettierd',
 				'eslint_d',
 			})
-			require('mason-tool-installer').setup({ ensure_installed = ensure_installed, start_delay = 3000 })
+			require('mason-tool-installer').setup { ensure_installed = ensure_installed, start_delay = 3000 }
 
 			for server_name, server_config in pairs(servers) do
-				server_config.capabilities =
-					vim.tbl_deep_extend('force', {}, capabilities, server_config.capabilities or {})
+				server_config.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server_config.capabilities or {})
 				vim.lsp.config(server_name, server_config)
 			end
 
-			require('mason-lspconfig').setup({
+			require('mason-lspconfig').setup {
 				ensure_installed = {},
 				automatic_enable = { exclude = { 'ts_ls' } },
-			})
-			vim.lsp.enable('tsgo')
+			}
+			vim.lsp.enable 'tsgo'
 		end,
 	},
 }

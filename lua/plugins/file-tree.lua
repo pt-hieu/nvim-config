@@ -3,7 +3,7 @@ return {
 	{ 'nvim-tree/nvim-web-devicons', lazy = true },
 
 	{
-		dir = vim.fn.stdpath('config') .. '/lua/file-tree',
+		dir = vim.fn.stdpath 'config' .. '/lua/file-tree',
 		name = 'file-tree',
 		dependencies = {
 			'nvim-lua/plenary.nvim',
@@ -15,7 +15,7 @@ return {
 			{ '<leader>e', '<cmd>FileTree<cr>', desc = 'File [E]xplorer' },
 		},
 		config = function()
-			local file_tree = require('file-tree')
+			local file_tree = require 'file-tree'
 
 			vim.api.nvim_create_user_command('FileTree', function()
 				file_tree.open()
